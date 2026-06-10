@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تست شخصیت‌شناسی MBTI پریمیوم | تحلیل هوشمند</title>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100;300;400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Light Mode */
+            --bg-primary: #fffaf5;
+            --bg-secondary: #ffffff;
+            --accent-primary: linear-gradient(135deg, #ff4b2b, #ff416c);
+            --accent-secondary: #ff9a9e;
+            --text-main: #2d3436;
+            --text-muted: #636e72;
+            --card-shadow: 0 20px 40px rgba(255, 75, 43, 0.1);
+            --gold: #ffd700;
+            --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="dark"] {
+            /* Dark Mode */
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --accent-primary: linear-gradient(135deg, #6366f1, #a855f7);
+            --accent-secondary: #334155;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --card-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            --gold: #fbbf24;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Vazirmatn', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            transition: var(--transition);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* --- UI COMPONENTS --- */
+        .glass-card {
+            background: var(--bg-secondary);
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 30px;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .btn {
+            padding: 15px 35px;
+            border-radius: 18px;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--accent-primary);
+            color: white;
+            box-shadow: 0 10px 20px rgba(255, 65, 108, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(255, 65, 108, 0.5);
+        }
+
+        .btn-secondary {
+            background: var(--accent-secondary);
+            color: var(--text-main);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--text-muted);
+            color: var(--text-main);
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 18px;
+            border-radius: 15px;
+            border: 2px solid var(--accent-secondary);
+            background: var(--bg-secondary);
+            color: var(--text-main);
+            font-size: 1.1rem;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        input[type="text"]:focus {
+            border-color: #ff4b2b;
+            box-shadow: 0 0 15px rgba(255, 75, 43, 0.2);
+        }
+
+        /* --- THEME SWITCHER --- */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            background: var(--bg-secondary);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--card-shadow);
+        }
+
+        /* --- SECTIONS --- */
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        /* --- HERO --- */
+        .hero {
+            text-align: center;
+            padding: 60px 0;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 900;
+            background: var(--accent-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto 40px;
+        }
+
+        /* --- QUIZ --- */
+        .progress-container {
+            width: 100%;
+            height: 10px;
+            background: var(--accent-secondary);
+            border-radius: 5px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--accent-primary);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .question-counter {
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .question-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 40px;
+            min-height: 80px;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background: var(--bg-primary);
+            border: 2px solid transparent;
+            padding: 20px;
+            border-radius: 20px;
+            text-align: right;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: var(--transition);
+            color: var(--text-main);
+        }
+
+        .option-btn:hover {
+            border-color: #ff4b2b;
+            background: var(--bg-secondary);
+            transform: scale(1.02);
+        }
+
+        /* --- LOADING AI --- */
+        .ai-loading {
+            text-align: center;
+            padding: 50px 0;
+        }
+
+        .loader {
+            width: 80px;
+            height: 80px;
+            border: 8px solid var(--accent-secondary);
+            border-top: 8px solid #ff4b2b;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 30px;
+        }
+
+        .ai-status {
+            font-size: 1.2rem;
+            font-weight: 400;
+            color: var(--text-muted);
+        }
+
+        /* --- RESULT --- */
+        .result-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .result-type {
+            font-size: 4rem;
+            font-weight: 900;
+            letter-spacing: 5px;
+            margin: 10px 0;
+            background: var(--accent-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .result-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--gold);
+        }
+
+        .dimension-bars {
+            margin: 40px 0;
+        }
+
+        .dim-row {
+            margin-bottom: 20px;
+        }
+
+        .dim-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .dim-bar-outer {
+            height: 12px;
+            background: var(--accent-secondary);
+            border-radius: 6px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dim-bar-inner {
+            position: absolute;
+            height: 100%;
+            background: var(--accent-primary);
+            width: 50%;
+            transition: width 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .info-card h4 {
+            margin-bottom: 10px;
+            color: var(--gold);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* --- ADMIN --- */
+        #adminPanel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-primary);
+            z-index: 2000;
+            overflow-y: auto;
+            padding: 40px 20px;
+            display: none;
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 30px;
+        }
+
+        .admin-table th, .admin-table td {
+            padding: 15px;
+            border-bottom: 1px solid var(--accent-secondary);
+            text-align: right;
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* --- MOBILE RESPONSIVE --- */
+        @media (max-width: 600px) {
+            .hero h1 { font-size: 2rem; }
+            .info-grid { grid-template-columns: 1fr; }
+            .glass-card { padding: 25px; }
+            .result-type { font-size: 3rem; }
+            .btn { width: 100%; }
+        }
+
+        .admin-btn-trigger {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            opacity: 0.1;
+            cursor: pointer;
+            font-size: 10px;
+        }
+
+        canvas#resultCanvas {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙</div>
+
+    <div class="container">
+        
+        <!-- START PAGE -->
+        <section id="start-section" class="section active">
+            <div class="hero">
+                <h1>تست هوشمند MBTI</h1>
+                <p>دقیق‌ترین تحلیل شخصیتی بر پایه الگوریتم‌های روان‌شناختی. خودتان را از نو کشف کنید.</p>
+                
+                <div class="glass-card" style="max-width: 500px; margin: 0 auto;">
+                    <div class="input-group">
+                        <label>نام و نام‌خانوادگی خود را وارد کنید:</label>
+                        <input type="text" id="userName" placeholder="مثلاً: آرش رستمی">
+                    </div>
+                    <button class="btn btn-primary" onclick="startQuiz()">
+                        شروع ماجراجویی 🚀
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- QUIZ PAGE -->
+        <section id="quiz-section" class="section">
+            <div class="glass-card">
+                <div class="progress-container">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+                <span class="question-counter" id="questionCounter">سوال ۱ از ۲۰</span>
+                <div class="question-text" id="questionText">در حال بارگذاری...</div>
+                <div class="options-grid">
+                    <button class="option-btn" onclick="handleAnswer(1)" id="opt1"></button>
+                    <button class="option-btn" onclick="handleAnswer(2)" id="opt2"></button>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI LOADING PAGE -->
+        <section id="loading-section" class="section">
+            <div class="ai-loading">
+                <div class="loader"></div>
+                <h2 style="margin-bottom: 15px;">در حال تحلیل هوشمند...</h2>
+                <p class="ai-status" id="aiStatus">بررسی الگوهای پاسخ‌دهی...</p>
+            </div>
+        </section>
+
+        <!-- RESULT PAGE -->
+        <section id="result-section" class="section">
+            <div class="glass-card" id="captureResult">
+                <div class="result-header">
+                    <span id="resEmoji" style="font-size: 4rem;"></span>
+                    <h3 id="resUserName" style="margin-top: 10px; color: var(--text-muted);"></h3>
+                    <div class="result-type" id="mbtiType">INTJ</div>
+                    <div class="result-title" id="mbtiTitle">معمار استراتژیک</div>
+                </div>
+
+                <p id="mbtiDesc" style="text-align: justify; margin-bottom: 30px;"></p>
+
+                <div class="dimension-bars">
+                    <div class="dim-row">
+                        <div class="dim-labels"><span>برون‌گرا (E)</span><span>درون‌گرا (I)</span></div>
+                        <div class="dim-bar-outer"><div class="dim-bar-inner" id="barEI"></div></div>
+                    </div>
+                    <div class="dim-row">
+                        <div class="dim-labels"><span>شهودی (N)</span><span>حسی (S)</span></div>
+                        <div class="dim-bar-outer"><div class="dim-bar-inner" id="barNS"></div></div>
+                    </div>
+                    <div class="dim-row">
+                        <div class="dim-labels"><span>منطقی (T)</span><span>احساسی (F)</span></div>
+                        <div class="dim-bar-outer"><div class="dim-bar-inner" id="barTF"></div></div>
+                    </div>
+                    <div class="dim-row">
+                        <div class="dim-labels"><span>قضاوت‌گر (J)</span><span>ادراکی (P)</span></div>
+                        <div class="dim-bar-outer"><div class="dim-bar-inner" id="barJP"></div></div>
+                    </div>
+                </div>
+
+                <div class="info-grid">
+                    <div class="info-card">
+                        <h4>✅ نقاط قوت</h4>
+                        <p id="resStrengths"></p>
+                    </div>
+                    <div class="info-card">
+                        <h4>❌ نقاط ضعف</h4>
+                        <p id="resWeaknesses"></p>
+                    </div>
+                    <div class="info-card">
+                        <h4>💼 شغل‌های مناسب</h4>
+                        <p id="resCareers"></p>
+                    </div>
+                    <div class="info-card">
+                        <h4>❤️ سازگاری عاطفی</h4>
+                        <p id="resLove"></p>
+                    </div>
+                </div>
+
+                <div class="info-card" style="margin-top: 20px; border: 1px solid var(--gold);">
+                    <h4 style="color: var(--gold);">💡 جمله انگیزشی</h4>
+                    <p id="resMotto" style="font-style: italic;"></p>
+                </div>
+
+                <div style="margin-top: 40px; display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="btn btn-primary" onclick="shareResult()">اشتراک‌گذاری 🔗</button>
+                    <button class="btn btn-secondary" onclick="downloadCard()">دانلود گزارش 📥</button>
+                    <button class="btn btn-outline" onclick="location.reload()">تست مجدد 🔄</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ADMIN PANEL -->
+    <div id="adminPanel">
+        <div class="container">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h2>پنل مدیریت نتایج</h2>
+                <button class="btn btn-outline" onclick="closeAdmin()">بستن ×</button>
+            </div>
+            <div class="glass-card" style="margin-top: 20px;">
+                <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                    <input type="text" id="adminSearch" placeholder="جستجو بر اساس نام یا تیپ..." oninput="renderAdminTable()">
+                    <button class="btn btn-secondary" onclick="exportData()">خروجی JSON</button>
+                    <button class="btn btn-primary" style="background: #e74c3c;" onclick="clearAdminData()">پاکسازی همه</button>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>نام</th>
+                                <th>تیپ</th>
+                                <th>تاریخ</th>
+                                <th>عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-btn-trigger" onclick="openAdmin()">ADMIN</div>
+    <canvas id="resultCanvas" width="800" height="1000"></canvas>
+
+    <script>
+        // --- DATA ---
+        const questions = [
+            { q: "در یک مهمانی شلوغ، شما معمولاً:", a: "با افراد زیادی، حتی غریبه‌ها، صحبت می‌کنید", b: "بیشتر با دوستان نزدیک خود وقت می‌گذرانید", cat: "EI" },
+            { q: "هنگام تصمیم‌گیری، شما بیشتر بر چه چیزی تمرکز می‌کنید؟", a: "واقعیت‌های موجود و جزئیات دقیق", b: "احتمالات آینده و تصویر کلی", cat: "SN" },
+            { q: "دوستانتان شما را بیشتر چگونه توصیف می‌کنند؟", a: "منطقی و واقع‌بین", b: "گرم و همدل", cat: "TF" },
+            { q: "سبک زندگی شما بیشتر شبیه به کدام است؟", a: "برنامه‌ریزی شده و منظم", b: "منعطف و خودجوش", cat: "JP" },
+            { q: "بعد از یک روز خسته‌کننده، ترجیح می‌دهید:", a: "در جمع دوستان انرژی بگیرید", b: "در تنهایی استراحت کنید", cat: "EI" },
+            { q: "کدام کلمه برای شما جذاب‌تر است؟", a: "عملیاتی (Practical)", b: "تئوریک (Theoretical)", cat: "SN" },
+            { q: "هنگام نقد کردن دیگران:", a: "صادق و صریح هستید", b: "ملاحظه‌گر هستید تا کسی نرنجد", cat: "TF" },
+            { q: "ترجیح می‌دهید پروژه‌ها را چگونه پیش ببرید؟", a: "با رعایت دقیق مهلت‌ها (Deadlines)", b: "با آزادی عمل و بدون فشار زمانی", cat: "JP" },
+            { q: "در محیط کار، شما معمولاً:", a: "پیش‌قدم در گفتگوها می‌شوید", b: "منتظر می‌مانید تا دیگران سراغتان بیایند", cat: "EI" },
+            { q: "شما بیشتر به چه چیزی اعتماد می‌کنید؟", a: "تجربه شخصی و مشاهدات عینی", b: "شهود و حس درونی", cat: "SN" },
+            { q: "در تصمیم‌گیری‌های مهم، اولویت با چیست؟", a: "تحلیل منطقی سود و زیان", b: "ارزش‌های انسانی و احساسات قلبی", cat: "TF" },
+            { q: "میز کار یا اتاق شما معمولاً:", a: "مرتب و سازمان‌دهی شده است", b: "شلوغ ولی خلاقانه است", cat: "JP" },
+            { q: "در سفرهای گروهی، شما:", a: "مدام با دیگران در تعامل هستید", b: "لحظاتی را برای خلوت خود پیدا می‌کنید", cat: "EI" },
+            { q: "شما به ایده‌های نو چگونه نگاه می‌کنید؟", a: "اگر کاربرد فوری نداشته باشند، وقت‌گیر هستند", b: "جذاب هستند، حتی اگر فعلاً اجرا نشوند", cat: "SN" },
+            { q: "وقتی کسی از مشکلش می‌گوید، شما:", a: "راه حل منطقی ارائه می‌دهید", b: "با او همدلی می‌کنید و گوش می‌دهید", cat: "TF" },
+            { q: "قبل از رفتن به یک سفر تفریحی:", a: "برنامه دقیق تمام روزها را می‌نویسید", b: "بدون نقشه قبلی راهی می‌شوید", cat: "JP" },
+            { q: "صحبت کردن با غریبه‌ها برای شما:", a: "لذت‌بخش و انرژی‌بخش است", b: "کمی دشوار و خسته‌کننده است", cat: "EI" },
+            { q: "شما بیشتر جذب کتاب‌هایی می‌شوید که:", a: "داستان‌های واقعی و ملموس دارند", b: "تخیلی و نمادین هستند", cat: "SN" },
+            { q: "در یک جر و بحث، هدف شما معمولاً:", a: "اثبات حقیقت و منطق است", b: "حفظ آرامش و روابط است", cat: "TF" },
+            { q: "آیا ترجیح می‌دهید کارهایتان را:", a: "در اولین فرصت تمام کنید", b: "تا نزدیک شدن به مهلت نهایی (Deadline) صبر کنید", cat: "JP" }
+        ];
+
+        const mbtiData = {
+            "INTJ": { emoji: "🧠", title: "معمار استراتژیک", desc: "شما متفکری استراتژیک با اراده‌ای قوی هستید که برای دانش و منطق ارزش زیادی قائلید.", strengths: "تفکر استراتژیک، استقلال، اعتماد به نفس بالا", weaknesses: "بی‌تفاوتی نسبت به احساسات، بیش از حد انتقادی بودن", careers: "مدیر استراتژی، مهندس سیستم، وکیل، دانشمند", love: "ENFP, ENTP", motto: "دانش قدرت است." },
+            "INTP": { emoji: "🧪", title: "منطق‌دان خلاق", desc: "شما تشنه یادگیری و کشف الگوهای منطقی در جهان پیرامون خود هستید.", strengths: "خلاقیت، تفکر انتزاعی، صداقت فکری", weaknesses: "انزوای اجتماعی، دشواری در تصمیم‌گیری‌های احساسی", careers: "برنامه‌نویس، ریاضی‌دان، فیلسوف، تحلیل‌گر", love: "ENTJ, ESTJ", motto: "جهان را باید فهمید، نه فقط در آن زندگی کرد." },
+            "ENTJ": { emoji: "👑", title: "فرمانده مقتدر", desc: "شما رهبری مادرزاد هستید که با قاطعیت و اراده به سمت اهداف بزرگ حرکت می‌کنید.", strengths: "کارایی بالا، اعتماد به نفس، قدرت رهبری", weaknesses: "ناشکیبایی، سلطه‌جویی، عدم درک احساسات", careers: "مدیر ارشد، کارآفرین، وکیل، قاضی", love: "INTP, INFP", motto: "هیچ مانعی ابدی نیست." },
+            "ENTP": { emoji: "💡", title: "مبتکر چالش‌گر", desc: "شما عاشق چالش‌های فکری و پیدا کردن راه‌حل‌های نوآورانه برای مسائل پیچیده هستید.", strengths: "باهوش، سخنور، منعطف", weaknesses: "بحث‌جویی زیاد، ناتوانی در تمرکز بر جزئیات", careers: "روزنامه‌نگار، مخترع، مشاور سیاسی، کارگردان", love: "INFJ, INTJ", motto: "قوانین برای شکسته شدن هستند." },
+            "INFJ": { emoji: "🔮", title: "حامی آرمان‌گرا", desc: "شما فردی عمیق، متفکر و دارای دیدگاهی بلندمدت برای کمک به انسانیت هستید.", strengths: "همدلی بالا، خلاقیت، بصیرت قوی", weaknesses: "کمال‌گرایی افراطی، حساسیت به نقد", careers: "روان‌شناس، نویسنده، مددکار اجتماعی، مشاور", love: "ENTP, ENFP", motto: "جهان را جای بهتری کنیم." },
+            "INFP": { emoji: "🧚", title: "واسطه رویاپرداز", desc: "شما فردی آرام و آرمان‌گرا هستید که بر اساس ارزش‌های عمیق قلبی خود عمل می‌کنید.", strengths: "خلاقیت، وفاداری، ذهن باز", weaknesses: "بیش از حد ایدئالیست، دشواری در برخورد با واقعیت‌های سخت", careers: "نویسنده، هنرمند، روان‌درمانگر، کتابدار", love: "ENFJ, ENTJ", motto: "به قلب خود وفادار بمان." },
+            "ENFJ": { emoji: "🤝", title: "قهرمان کاریزماتیک", desc: "شما رهبری الهام‌بخش هستید که توانایی عجیبی در جذب و هدایت دیگران دارید.", strengths: "کاریزما، نوع‌دوستی، مهارت‌های ارتباطی", weaknesses: "فداکاری بیش از حد، حساسیت زیاد", careers: "مربی، مدیر منابع انسانی، مبلغ، دیپلمات", love: "INFP, ISFP", motto: "ما با هم قوی‌تر هستیم." },
+            "ENFP": { emoji: "✨", title: "پیکارگر مشتاق", desc: "شما روحیه آزادی‌خواه و خلاقی دارید که همیشه دلیلی برای لبخند زدن پیدا می‌کنید.", strengths: "انرژی مثبت، ارتباطات عالی، کنجکاوی", weaknesses: "بی‌نظمی، نیاز به تایید دیگران", careers: "بازیگر، مشاور، نویسنده خلاق، بازاریاب", love: "INFJ, INTJ", motto: "زندگی یک ماجراجویی بی‌پایان است." },
+            "ISTJ": { emoji: "📊", title: "بازرس واقع‌بین", desc: "شما فردی مسئولیت‌پذیر، وقت‌شناس و به شدت متعهد به وظایف و سنت‌ها هستید.", strengths: "دقت، نظم، ثبات قدم", weaknesses: "لجاجت، قضاوت‌گری، عدم انعطاف", careers: "حسابدار، مدیر نظامی، بازرس مالی، قاضی", love: "ESFP, ESTP", motto: "نظم پایه و اساس موفقیت است." },
+            "ISFJ": { emoji: "🛡️", title: "مدافع مهربان", desc: "شما محافظانی صبور و دلسوز هستید که همیشه از عزیزان خود مراقبت می‌کنید.", strengths: "حمایت‌گری، وفاداری، دقت عملی", weaknesses: "کم‌رویی، سرکوب احساسات خود", careers: "پرستار، معلم دبستان، کتابدار، طراح داخلی", love: "ESFJ, ESTJ", motto: "کمک به دیگران وظیفه نیست، عشق است." },
+            "ESTJ": { emoji: "👔", title: "مدیر اجرایی", desc: "شما در سازماندهی امور و افراد فوق‌العاده هستید و به قوانین احترام می‌گذارید.", strengths: "سازمان‌دهی، صداقت، اراده قوی", weaknesses: "خشکی در رفتار، قضاوت سریع دیگران", careers: "مدیر پروژه، وکیل، افسر پلیس، نماینده مجلس", love: "ISFJ, ISTP", motto: "کار درست باید به روش درست انجام شود." },
+            "ESFJ": { emoji: "💖", title: "سفیر اجتماعی", desc: "شما فردی خونگرم، محبوب و بسیار اجتماعی هستید که به هارمونی جمع اهمیت می‌دهید.", strengths: "وفاداری، مهارت‌های اجتماعی، وظیفه‌شناسی", weaknesses: "نیاز شدید به تحسین، ترس از تنهایی", careers: "مدیر فروش، مهماندار، پزشک خانواده، مشاور املاک", love: "ISFP, ISTP", motto: "محبت بزرگترین هدیه است." },
+            "ISTP": { emoji: "🛠️", title: "صنعتگر ماهر", desc: "شما ناظرانی جسور و عملی هستید که در استفاده از ابزارها و حل مشکلات فنی تخصص دارید.", strengths: "خونسردی، مهارت فنی، تطبیق‌پذیری", weaknesses: "ریسک‌پذیری خطرناک، دشواری در ابراز احساسات", careers: "مهندس مکانیک، خلبان، جراح، نجار", love: "ESFJ, ESTJ", motto: "عملی فکر کن، سریع عمل کن." },
+            "ISFP": { emoji: "🎨", title: "هنرمند ماجراجو", desc: "شما هنرمندانی هستید که در لحظه زندگی می‌کنید و به دنبال تجربیات حسی جدید هستید.", strengths: "خلاقیت، حساسیت به زیبایی، روحیه آزاد", weaknesses: "غیرقابل پیش‌بینی بودن، استرس سریع", careers: "طراح گرافیک، عکاس، نوازنده، سرآشپز", love: "ENFJ, ESFJ", motto: "زیبایی در سادگی است." },
+            "ESTP": { emoji: "🏎️", title: "کارآفرین جسور", desc: "شما فردی پرانرژی و عمل‌گرا هستید که از زندگی در لبه پرتگاه لذت می‌برید.", strengths: "جسارت، واقع‌بینی، سرعت عمل", weaknesses: "بی‌صبری، نادیده گرفتن قوانین", careers: "معامله‌گر بورس، ورزشکار حرفه‌ای، آتش‌نشان", love: "ISTJ, ISFJ", motto: "یا راهی خواهم یافت، یا راهی خواهم ساخت." },
+            "ESFP": { emoji: "🎤", title: "سرگرم‌کننده محبوب", desc: "شما عاشق زندگی و توجه هستید و هر جمعی را با حضور خود روشن می‌کنید.", strengths: "خوش‌بینی، مهارت‌های ارتباطی، ذوق هنری", weaknesses: "تمرکز کم، بی‌خیالی بیش از حد", careers: "بازیگر، طراح مد، لیدر تور، متخصص روابط عمومی", love: "ISTJ, ISFJ", motto: "امروز را زندگی کن." }
+        };
+
+        // --- STATE ---
+        let currentIdx = 0;
+        let scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+        let userName = "";
+
+        // --- INITIALIZATION ---
+        window.onload = () => {
+            const savedName = localStorage.getItem('last_mbti_name');
+            if (savedName) document.getElementById('userName').value = savedName;
+            
+            const savedTheme = localStorage.getItem('mbti_theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            document.getElementById('themeBtn').innerText = savedTheme === 'light' ? '🌙' : '☀️';
+        };
+
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme');
+            const target = current === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', target);
+            document.getElementById('themeBtn').innerText = target === 'light' ? '🌙' : '☀️';
+            localStorage.setItem('mbti_theme', target);
+        }
+
+        function showSection(id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        // --- QUIZ LOGIC ---
+        function startQuiz() {
+            userName = document.getElementById('userName').value.trim();
+            if (!userName) {
+                alert("لطفاً نام خود را وارد کنید.");
+                return;
+            }
+            localStorage.setItem('last_mbti_name', userName);
+            currentIdx = 0;
+            scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+            showSection('quiz-section');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = questions[currentIdx];
+            document.getElementById('questionCounter').innerText = `سوال ${currentIdx + 1} از ${questions.length}`;
+            document.getElementById('progressBar').style.width = `${((currentIdx + 1) / questions.length) * 100}%`;
+            document.getElementById('questionText').innerText = q.q;
+            document.getElementById('opt1').innerText = q.a;
+            document.getElementById('opt2').innerText = q.b;
+        }
+
+        function handleAnswer(choice) {
+            const q = questions[currentIdx];
+            const cat = q.cat; // e.g., "EI"
+            const dimensionA = cat[0]; // E
+            const dimensionB = cat[1]; // I
+
+            if (choice === 1) scores[dimensionA]++;
+            else scores[dimensionB]++;
+
+            if (currentIdx < questions.length - 1) {
+                currentIdx++;
+                renderQuestion();
+            } else {
+                startAIAnalysis();
+            }
+        }
+
+        // --- AI FAKE LOADING ---
+        function startAIAnalysis() {
+            showSection('loading-section');
+            const statuses = [
+                "در حال تحلیل الگوهای شخصیتی...",
+                "بررسی ابعاد چهارگانه (EI, SN, TF, JP)...",
+                "مقایسه با پایگاه داده تیپ‌های ۱۶ گانه...",
+                "بررسی سازگاری‌های شغلی و عاطفی...",
+                "تولید گزارش نهایی اختصاصی..."
+            ];
+            let i = 0;
+            const interval = setInterval(() => {
+                document.getElementById('aiStatus').innerText = statuses[i];
+                i++;
+                if (i >= statuses.length) {
+                    clearInterval(interval);
+                    showResult();
+                }
+            }, 800);
+        }
+
+        // --- CALC & SHOW RESULT ---
+        function showResult() {
+            const type = 
+                (scores.E >= scores.I ? "E" : "I") +
+                (scores.N >= scores.S ? "N" : "S") +
+                (scores.T >= scores.F ? "T" : "F") +
+                (scores.J >= scores.P ? "J" : "P");
+
+            const data = mbtiData[type];
+            
+            document.getElementById('mbtiType').innerText = type;
+            document.getElementById('resEmoji').innerText = data.emoji;
+            document.getElementById('mbtiTitle').innerText = data.title;
+            document.getElementById('mbtiDesc').innerText = data.desc;
+            document.getElementById('resUserName').innerText = userName + " عزیز، تیپ شما:";
+            document.getElementById('resStrengths').innerText = data.strengths;
+            document.getElementById('resWeaknesses').innerText = data.weaknesses;
+            document.getElementById('resCareers').innerText = data.careers;
+            document.getElementById('resLove').innerText = data.love;
+            document.getElementById('resMotto').innerText = data.motto;
+
+            // Animate Bars
+            animateBar('barEI', (scores.I / (scores.E + scores.I)) * 100);
+            animateBar('barNS', (scores.S / (scores.N + scores.S)) * 100);
+            animateBar('barTF', (scores.F / (scores.T + scores.F)) * 100);
+            animateBar('barJP', (scores.P / (scores.J + scores.P)) * 100);
+
+            showSection('result-section');
+            saveToAdmin(type);
+        }
+
+        function animateBar(id, percent) {
+            setTimeout(() => {
+                document.getElementById(id).style.width = percent + "%";
+            }, 100);
+        }
+
+        // --- STORAGE & ADMIN ---
+        function saveToAdmin(type) {
+            const records = JSON.parse(localStorage.getItem('mbti_records') || "[]");
+            records.push({
+                name: userName,
+                type: type,
+                date: new Date().toLocaleString('fa-IR')
+            });
+            localStorage.setItem('mbti_records', JSON.stringify(records));
+        }
+
+        function openAdmin() {
+            const pw = prompt("رمز عبور مدیریت را وارد کنید:");
+            if (pw === "Vibegins021395") {
+                document.getElementById('adminPanel').style.display = 'block';
+                renderAdminTable();
+            } else {
+                alert("رمز اشتباه است.");
+            }
+        }
+
+        function closeAdmin() {
+            document.getElementById('adminPanel').style.display = 'none';
+        }
+
+        function renderAdminTable() {
+            const records = JSON.parse(localStorage.getItem('mbti_records') || "[]");
+            const search = document.getElementById('adminSearch').value.toLowerCase();
+            const tbody = document.getElementById('adminTableBody');
+            tbody.innerHTML = "";
+
+            records.filter(r => r.name.toLowerCase().includes(search) || r.type.toLowerCase().includes(search))
+                   .reverse()
+                   .forEach((r, idx) => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${r.name}</td>
+                        <td><strong>${r.type}</strong></td>
+                        <td>${r.date}</td>
+                        <td><button class="btn btn-outline" style="padding:5px 10px; font-size:12px" onclick="deleteRecord(${records.length - 1 - idx})">حذف</button></td>
+                    </tr>
+                `;
+            });
+        }
+
+        function deleteRecord(idx) {
+            let records = JSON.parse(localStorage.getItem('mbti_records') || "[]");
+            records.splice(idx, 1);
+            localStorage.setItem('mbti_records', JSON.stringify(records));
+            renderAdminTable();
+        }
+
+        function clearAdminData() {
+            if(confirm("آیا از حذف تمام داده‌ها اطمینان دارید؟")) {
+                localStorage.setItem('mbti_records', "[]");
+                renderAdminTable();
+            }
+        }
+
+        function exportData() {
+            const data = localStorage.getItem('mbti_records');
+            const blob = new Blob([data], {type: "application/json"});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = "mbti_results.json";
+            a.click();
+        }
+
+        // --- SHARING ---
+        async function shareResult() {
+            const type = document.getElementById('mbtiType').innerText;
+            const title = document.getElementById('mbtiTitle').innerText;
+            const text = `تست MBTI من: ${type} (${title})\nنام: ${userName}\nشما هم شخصیت خودتون رو بشناسید!`;
+            
+            if (navigator.share) {
+                try {
+                    await navigator.share({ title: 'تست شخصیت MBTI', text: text, url: window.location.href });
+                } catch (err) {}
+            } else {
+                navigator.clipboard.writeText(text);
+                alert("متن نتیجه در حافظه کپی شد.");
+            }
+        }
+
+        // --- DOWNLOAD AS IMAGE (CANVAS) ---
+        function downloadCard() {
+            const canvas = document.getElementById('resultCanvas');
+            const ctx = canvas.getContext('2d');
+            const type = document.getElementById('mbtiType').innerText;
+            const title = document.getElementById('mbtiTitle').innerText;
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+
+            // Background
+            ctx.fillStyle = isDark ? "#1e293b" : "#ffffff";
+            ctx.fillRect(0, 0, 800, 1000);
+
+            // Border
+            ctx.strokeStyle = "#ff4b2b";
+            ctx.lineWidth = 20;
+            ctx.strokeRect(0,0, 800, 1000);
+
+            // Header Text
+            ctx.textAlign = "center";
+            ctx.fillStyle = isDark ? "#f1f5f9" : "#2d3436";
+            ctx.font = "bold 40px Vazirmatn";
+            ctx.fillText("گزارش تست شخصیت‌شناسی MBTI", 400, 100);
+
+            ctx.font = "30px Vazirmatn";
+            ctx.fillText(userName, 400, 170);
+
+            // Type
+            ctx.fillStyle = "#ff4b2b";
+            ctx.font = "900 120px sans-serif";
+            ctx.fillText(type, 400, 320);
+
+            ctx.fillStyle = "#fbbf24";
+            ctx.font = "bold 50px Vazirmatn";
+            ctx.fillText(title, 400, 400);
+
+            // Description (Simple Wrap)
+            ctx.fillStyle = isDark ? "#94a3b8" : "#636e72";
+            ctx.font = "24px Vazirmatn";
+            const desc = mbtiData[type].desc;
+            ctx.fillText(desc.substring(0, 50) + "...", 400, 480);
+
+            // Bars Decoration
+            ctx.fillStyle = "#ff4b2b";
+            ctx.fillRect(100, 600, 600, 2);
+            ctx.fillText("تحلیل هوشمند ابعاد شخصیتی", 400, 580);
+            
+            // Branding
+            ctx.fillStyle = "#ff4b2b";
+            ctx.font = "bold 20px Vazirmatn";
+            ctx.fillText("طراحی شده توسط سیستم تحلیل هوشمند", 400, 950);
+
+            const link = document.createElement('a');
+            link.download = `MBTI-${userName}-${type}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+    </script>
+</body>
+</html>
